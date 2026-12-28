@@ -103,7 +103,9 @@ ol.cards .tc>summary::before{content:counter(c) '. ';color:var(--blue)}
 .fcrow{display:flex;align-items:center;gap:10px;margin:8px 0}.fcrow span{flex:1}.fcrow b{min-width:22px;text-align:center;font-size:18px}.fcrow button{min-width:48px;font-size:20px}
 .fcbig{font-size:18px}.fgf{font-size:24px;font-weight:700;margin:4px 0 10px!important;overflow-wrap:anywhere}.soft{color:var(--soft)}
 .s2m{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px}.s2m>span:first-child{grid-column:1/-1;font-weight:700}.s2c{color:var(--soft)}
-.rxn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:8px 0}.rxa{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.2;color:var(--soft);max-width:120px;text-align:center}.rxp{font-size:20px;color:var(--soft)}.mol{max-width:100%;height:auto;overflow:visible}
+.rxn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:8px 0}.rxa{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.2;color:var(--soft);max-width:120px;text-align:center}.rxp{font-size:20px;color:var(--soft)}
+.mcap{display:inline-flex;flex-direction:column;align-items:center}
+.mcap small{font-size:13px;font-weight:600;color:var(--amber);margin-top:-2px;white-space:nowrap}.mol{max-width:100%;height:auto;overflow:visible}
 .qimg{background:var(--plate);border-radius:12px;padding:4px 8px;margin:6px 0 10px}.oimg{display:block}.oimg .rxn{justify-content:flex-start;margin:0 0 2px}.chips2.col button .oimg+span{display:block}
 .lexsc{background:var(--plate);border-radius:14px;padding:10px 6px;min-height:150px;display:flex;align-items:center;justify-content:center;margin:8px 0}.lexsc .rxn{margin:0}.lexcap{font-size:17px;min-height:3.2em}.lexnav{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 .synpath{margin:8px 0;padding-left:20px}.synpath li{margin:4px 0}
@@ -871,7 +873,7 @@ const MOL=(()=>{
  // scene: "A + B >reagent> C"
  function scene(spec,o={}){const parts=spec.split(/>([^>]*)>/);let h='';
   for(let i=0;i<parts.length;i++){if(i%2){h+=`<div class="rxa"><span>${parts[i]}</span><svg viewBox="0 0 60 14" width="60" height="14"><path d="M2,7 H54" style="stroke:var(--ink)" stroke-width="2"/><path d="M50,2 L58,7 L50,12 z" style="fill:var(--ink)"/></svg></div>`;continue}
-   h+=parts[i].split(' + ').map(m=>svgOf(m.trim(),o)).join('<span class="rxp">+</span>')}
+   h+=parts[i].split(' + ').map(m=>{m=m.trim();const c=m.match(/^(.*)\{([^}]*)\}$/);return c?`<span class="mcap">${svgOf(c[1],o)}<small>${c[2]}</small></span>`:svgOf(m,o)}).join('<span class="rxp">+</span>')}
   return`<div class="rxn">${h}</div>`}
  return{svgOf,scene,parse}})();
 
@@ -903,7 +905,7 @@ const OIMG={'Butanoic acid':'CCCC(=O)O','Butanal':'CCCC=O','Butan-2-one':'CCC(=O
 'C2 of 2-bromobutane':'CC(Br)CC','C1 of 1-bromobutane':'CCCCBr','C2 of 2-bromopropane':'CC(Br)C','The carbon in CH₂Cl₂':'ClCCl',
 'Tertiary':'C[C+](C)C','Secondary':'C[CH+]C','Primary':'CC[CH2+]','Methyl':'[CH3+]','2-Butene':'C/C=C/C','1-Butene':'C=CCC',
 'Ether':'COC','Alcohol':'CO','Ester':'CC(=O)OC','Ketone':'CC(=O)C','Aldehyde':'CC=O','Carboxylic acid':'CC(=O)O','Amide':'CC(N)=O'};
-const QCIMG={'p-al#0':'CCCO >PCC> ?','p-al#1':'CC(C)(C)O','p-sy#0':'CC(C)(C)OC','p-sp#0':'CC(=O)C','p-sp#1':'COC','p-bo#0':'[OH-]','p-bo#1':'CC(C)=C','p-fg#0':'CC(=O)C','p-fg#1':'CCCO','p-st2#1':'CC(Br)C(Br)C','p-ak#0':'CC=C >HBr> ?','p-ak#1':'CC=C >1. BH₃  2. H₂O₂, NaOH> ?','p-rad#0':'CC(C)C','p-en#1':'CBr','p-ab#1':'CC(=O)O + [OH-]','p-nu#0':'[OH2] + [OH-]','p-nu#1':'[I-] + [F-]','p-lg#1':'CCO >acid> CC[OH2+]','p-st#0':'CC(Br)CC','p-sn1#0':'CC(C)(C)Br','p-el#0':'CC(C)(C)Br >NaOH> ?','p-which#0':'CC(Br)CC >NaCN, DMSO> ?','p-which#1':'CC(C)(C)Cl >ethanol, heat> ?'};
+const QCIMG={'p-al#0':'CCCO >PCC> ?','p-al#1':'CC(C)(C)O','p-sy#0':'CC(C)(C)OC','p-sp#0':'CC(=O)C','p-sp#1':'COC','p-bo#0':'[OH-]','p-bo#1':'CC(C)=C','p-fg#0':'CC(=O)C','p-fg#1':'CCCO','p-st2#1':'CC(Br)C(Br)C','p-ak#0':'CC=C >HBr> ?','p-ak#1':'CC=C >1. BH₃  2. H₂O₂, NaOH> ?','p-rad#0':'CC(C)C','p-en#1':'CBr','p-ab#1':'CC(=O)O{pKa 4.8} + [OH-] > > CC(=O)[O-] + [OH2]{pKa 15.7}','p-nu#0':'[OH2] + [OH-]','p-nu#1':'[I-] + [F-]','p-lg#1':'CCO >acid> CC[OH2+]','p-st#0':'CC(Br)CC','p-sn1#0':'CC(C)(C)Br','p-el#0':'CC(C)(C)Br >NaOH> ?','p-which#0':'CC(Br)CC >NaCN, DMSO> ?','p-which#1':'CC(C)(C)Cl >ethanol, heat> ?'};
 
 {
 const $=id=>document.getElementById(id);
@@ -1705,7 +1707,7 @@ const QC={
  'p-ak':[['Propene + HBr gives mainly…',['2-Bromopropane','1-Bromopropane'],0,'Markovnikov: the cation forms on the more substituted carbon, and Br⁻ adds there.'],['Hydroboration–oxidation puts the OH on…',['The less substituted carbon','The more substituted carbon'],0,'It is anti-Markovnikov, and H and OH add to the same face.']],
  'p-rad':[['Which radical is most stable?',['Tertiary','Primary'],0,'More attached carbons steady the unpaired electron, as with cations.'],['Which halogen is more selective?',['Bromine','Chlorine'],0,'Br• is slower and pickier, so it goes for the weakest C–H bond.']],
  'p-en':[['Which bond is more polar?',['C–O','C–Cl'],0,'Oxygen (3.44) differs from carbon by 0.89; chlorine (3.16) by 0.61.'],['In a C–Br bond, which atom is δ+?',['C','Br'],0,'Bromine is more electronegative, so it pulls the electrons and carbon is left δ+.']],
- 'p-ab':[['Which is the stronger acid?',['HF','HI'],1,'Going down a group (column) of the periodic table, size wins. Iodide spreads its charge over a big atom, so HI (about −10) beats HF (about 3).'],['CH₃COOH + HO⁻: which side is favored?',['Products','Starting side'],0,'Water (15.7) is a far weaker acid than acetic acid (4.8), so the proton moves to hydroxide.']],
+ 'p-ab':[['Which is the stronger acid?',['HF','HI'],1,'Going down a group (column) of the periodic table, size wins. Iodide spreads its charge over a big atom, so HI (about −10) beats HF (about 3).'],['CH₃COOH (pKa 4.8) + HO⁻ ⇌ CH₃COO⁻ + H₂O (pKa 15.7). Using the pKa values, which side is favored?',['Products','Starting side'],0,'The favored side has the weaker acid, the one with the higher pKa. Water (15.7) is a far weaker acid than acetic acid (4.8), so the proton moves to hydroxide.']],
  'p-nu':[['Which is the stronger nucleophile?',['H₂O','HO⁻'],1,'Same oxygen, but the negative charge makes HO⁻ much more eager to share its electrons.'],['In water, which is the stronger nucleophile?',['I⁻','F⁻'],0,'Big, soft iodide isn’t caged by water the way tiny fluoride is.']],
  'p-lg':[['Which is the better leaving group?',['F⁻','Br⁻'],1,'HBr (about −9) is a much stronger acid than HF (about 3), so Br⁻ is the weaker, happier base.'],['How do you make an alcohol’s OH leave?',['Add acid','Add base'],0,'Acid turns OH into OH₂⁺, which leaves as neutral water.']],
  'p-pt':[['Which element is behind thiolates and tosylates?',['P','S'],1,'Sulfur: thiolates (RS⁻) are top nucleophiles, and the sulfonyl group makes tosylate a top leaving group.'],['Which halogen is weak at both jobs?',['F','Cl'],0,'Fluorine holds its electrons too tightly to share and its C–F bond is too strong to break.']],
@@ -1884,9 +1886,9 @@ const LPRE={
  'pre-i':['Cyanide on a secondary carbon','Watch the stereocenter flip.',['s','I','CN']]};
 const LEX={
  'ex-ab':{t:'Acid–base: acetic acid + hydroxide',topic:'p-ab',f:[
-  ['CC(=O)O + [OH-]','Acetic acid (pKa 4.8) meets hydroxide. Hydroxide’s lone pair reaches for the acidic O–H proton.'],
-  ['CC(=O)O + [OH-] > > CC(=O)[O-] + [OH2]','The proton moves to hydroxide. Acetate and water form.'],
-  ['CC(=O)[O-] + [OH2]','Water (15.7) is a much weaker acid than acetic acid (4.8), so this side is favored by about 10¹¹.']]},
+  ['CC(=O)O{pKa 4.8} + [OH-]','Acetic acid (pKa 4.8) meets hydroxide. Hydroxide’s lone pair reaches for the acidic O–H proton.'],
+  ['CC(=O)O{pKa 4.8} + [OH-] > > CC(=O)[O-] + [OH2]{pKa 15.7}','The proton moves to hydroxide. Acetate and water form.'],
+  ['CC(=O)[O-] + [OH2]{pKa 15.7}','Water (15.7) is a much weaker acid than acetic acid (4.8), so this side is favored by about 10¹¹.']]},
  'ex-sn1':{t:'SN1: tert-butyl bromide in water',topic:'p-sn1',f:[
   ['CC(C)(C)Br + [OH2]','A tertiary bromide in water. Water is a weak nucleophile, and SN2 can’t reach the crowded carbon.'],
   ['C[C+](C)C + [Br-]','Slow step: Br leaves with the bond’s electrons, giving a flat tertiary carbocation.'],
@@ -1986,7 +1988,7 @@ const LESSONS={
  ORD('Put these in order, strongest acid first.',['HCl (pKa −7)','CH₃COOH (4.8)','H₂O (15.7)','NH₃ (38)'],'Lowest pKa is the strongest acid.'),
  TF('The stronger the acid, the weaker its conjugate base (what is left after the acid gives up H⁺).',true,'An acid that lets go of H⁺ easily leaves a base that does not want it back.'),
  L('In an acid–base reaction, the H⁺ ends up on the stronger base. So the reaction favors the side with the <b>weaker</b> acid, the one with the higher pKa.'),
- MC('CH₃COOH + HO⁻ ⇌ CH₃COO⁻ + H₂O. Which side is favored?',['The right side (products)','The left side (starting materials)'],'Water (15.7) is a much weaker acid than acetic acid (4.8), so the products win.','CC(=O)O + [OH-]'),
+ MC('Acetic acid (pKa 4.8) gives its H⁺ to hydroxide, making acetate and water (pKa 15.7). Using the pKa values, which side is favored?',['The right side (products)','The left side (starting materials)'],'The favored side has the weaker acid, the one with the higher pKa. Water (15.7) is a much weaker acid than acetic acid (4.8), so the products win.','CC(=O)O{pKa 4.8} + [OH-] > > CC(=O)[O-] + [OH2]{pKa 15.7}'),
  TOOL('ario','Flip through the four factors that make an acid strong.'),
  MAT('Match each pair to the factor that explains it.',[['HI beats HF','Atom size'],['Acetic acid beats ethanol','Resonance'],['CF₃CH₂OH beats ethanol','Induction'],['Acetylene beats ethane','Orbital']],'Each factor makes the conjugate base more stable, which makes the acid stronger: a bigger atom spreads out charge, resonance shares it, nearby electronegative atoms pull it away (induction), and more s character holds it closer (orbital).'),
  REF('p-ab#4')],
