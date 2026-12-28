@@ -228,6 +228,9 @@ footer p{font-size:14px;color:var(--soft);margin:0;max-width:80ch}
 .startb{position:absolute;top:-30px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:2px 10px;font-weight:800;font-size:13px;color:var(--blue);letter-spacing:.05em}
 .nlab{font-size:14px;font-weight:600;margin-top:12px;text-align:center;max-width:150px}
 .stars{color:var(--gold);font-size:14px;letter-spacing:1px}
+.acct{background:var(--plate);border-radius:14px;padding:12px 14px;margin:0 0 14px;display:grid;gap:8px}.acct p{margin:0}
+.fbin{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 8px;box-sizing:border-box}
+.fbnote{font-size:13px;color:var(--soft)}
 .pfoot{display:grid;gap:10px;margin-top:10px}.pfoot .soft{border:0;background:none;text-decoration:underline}
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheetbg[hidden]{display:none!important}
@@ -2095,7 +2098,33 @@ const SKEY='pocket-orgchem-v1',GOAL=50,HMAX=5,HREFILL=15*60e3;
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const defS=()=>({xp:0,day:{},streak:0,last:null,hearts:HMAX,hts:Date.now(),done:{},all:false});
 let S=(()=>{try{return Object.assign(defS(),JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){return defS()}})();
-const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(CU&&FB){clearTimeout(pushT);pushT=setTimeout(pushS,1200)}}
+// --- sign-in and progress sync (Firebase). Paste the web app config from the Firebase console here.
+const FBCFG=null;
+let FB=null,CU=null,pushT=0,syncMsg='';
+function pushS(){if(!(CU&&FB))return;FB.save(CU.uid,S).then(()=>{syncMsg='';drawAcct()}).catch(()=>{syncMsg='Could not save to your account just now. Progress is still saved on this device.';drawAcct()})}
+function mergeS(a,b){const m=Object.assign(defS(),a);b=Object.assign(defS(),b||{});
+ m.xp=Math.max(a.xp||0,b.xp||0);m.all=!!(a.all||b.all);
+ m.day=Object.assign({},a.day);for(const k in b.day)m.day[k]=Math.max(m.day[k]||0,b.day[k]);
+ m.done=Object.assign({},a.done);for(const k in b.done)m.done[k]=Math.max(m.done[k]||0,b.done[k]);
+ const la=a.last||'',lb=b.last||'';if(lb>la){m.last=b.last;m.streak=b.streak}else if(lb===la)m.streak=Math.max(a.streak||0,b.streak||0);
+ return m}
+async function pullS(){if(!(CU&&FB))return;try{const d=await FB.load(CU.uid);S=mergeS(S,d&&d.progress);saveS();syncMsg='';drawStats()}catch(e){syncMsg='Could not reach your account just now. Progress is still saved on this device.'}drawAcct()}
+function onUser(u){CU=u;if(u)pullS();else drawAcct()}
+function askEmail(){return new Promise(res=>{$('sheet').innerHTML=`<div class="sh"><b>Finish signing in</b><p>Type the email address the sign-in link was sent to.</p><input type="email" id="fbem2" class="fbin" autocomplete="email" placeholder="you@example.com"><div class="artnav"><button class="main" id="fbem2go">Sign in</button></div></div>`;$('sheet').hidden=false;
+ $('fbem2go').onclick=()=>{$('sheet').hidden=true;res($('fbem2').value.trim()||null)}})}
+if(FBCFG&&/^https?:$/.test(location.protocol))import('./fb.js').then(m=>{FB=m.start(FBCFG,onUser,askEmail);FB.ready.catch(()=>{syncMsg='That sign-in link didn’t work. It may have expired, so ask for a new one.';drawAcct()});drawAcct()}).catch(()=>{});
+function acctHTML(){if(!FB)return'';const nm=CU&&(CU.displayName||CU.email);
+ return CU?`<div class="acct"><p><b>Signed in${nm?' as '+esc(nm):''}.</b> Your progress saves to your account and follows you to any device you sign in on.</p>${syncMsg?`<p class="bad">${syncMsg}</p>`:''}<button data-pf="out" class="soft">Sign out</button></div>`
+ :`<div class="acct"><p><b>Save your progress across devices.</b> Sign in to keep your XP, streak and lessons when you switch phones or browsers.</p>${syncMsg?`<p class="bad">${syncMsg}</p>`:''}<button class="main" data-pf="signin">Sign in</button></div>`}
+function drawAcct(){const a=$('acctbox');if(a)a.innerHTML=acctHTML()}
+function openSignIn(msg){$('sheet').innerHTML=`<div class="sh"><b>Sign in</b><p class="soft">Sign in to save your progress to an account so it follows you to other devices.</p>
+ <div class="artnav"><button class="main" data-fb="google">Continue with Google</button></div>
+ <p>Or get a sign-in link by email:</p><input type="email" id="fbem" class="fbin" autocomplete="email" placeholder="you@example.com"><div class="artnav"><button data-fb="email">Email me a sign-in link</button></div>
+ ${msg?`<p class="${msg[0]}">${msg[1]}</p>`:''}
+ <p class="fbnote">Signing in stores your name, email address and lesson progress (XP, streak, finished lessons) in Google Firebase so it can follow you between devices. Nothing else is collected. Signing out keeps your progress on this device.</p>
+ <div class="artnav"><button data-sh="close" class="soft">Close</button></div></div>`;$('sheet').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CU)pullS()});
 function regen(){const now=Date.now();if(S.hearts>=HMAX){S.hts=now;return}const k=Math.floor((now-S.hts)/HREFILL);if(k>0){S.hearts=Math.min(HMAX,S.hearts+k);S.hts+=k*HREFILL;saveS()}}
 const streakNow=()=>{const t=ymd(Date.now()),y=ymd(Date.now()-864e5);return S.last===t||S.last===y?S.streak:0};
 const todayXP=()=>S.day[ymd(Date.now())]||0;
@@ -2120,17 +2149,24 @@ function drawPath(){const o=ORDER(),cur=o.find(k=>!S.done[k]&&unlocked(k)),tx=to
  const units=[...document.querySelectorAll('#jump .tocg')].map((g,u)=>{const ids=[...g.nextElementSibling.querySelectorAll('button[data-to]')].map(b=>b.dataset.to).filter(k=>LESSONS[k]);
   return`<section class="unit"><div class="ubar u${u%6}"><small>Unit ${u+1}</small><b>${g.dataset.g}</b><span>${g.querySelector('span').textContent}</span></div><div class="nodes">${ids.map(k=>{const d=S.done[k],ok=unlocked(k),isCur=k===cur,x=off[n++%8];
    return`<div class="nwrap" style="--x:${x}px">${isCur?'<span class="startb">START</span>':''}<button class="node ${d?'done':ok?'open':'locked'}${isCur?' cur':''}" data-node="${k}" aria-label="${TITLES[k]}${d?', finished':ok?'':', locked'}">${d?ICON.check:ok?ICON.star:ICON.lock}</button><span class="nlab">${TITLES[k]}</span>${d?`<span class="stars">${'★'.repeat(d)}${'☆'.repeat(3-d)}</span>`:''}</div>`}).join('')}</div></section>`}).join('');
- $('path').innerHTML=head+units+`<div class="pfoot"><button data-pf="notes">Read all the notes</button><label class="tog"><input type="checkbox" id="unlockall" ${S.all?'checked':''}> Unlock every lesson</label><button data-pf="reset" class="soft">Reset my progress</button></div>`}
+ $('path').innerHTML=head+`<div id="acctbox">${acctHTML()}</div>`+units+`<div class="pfoot"><button data-pf="notes">Read all the notes</button><label class="tog"><input type="checkbox" id="unlockall" ${S.all?'checked':''}> Unlock every lesson</label><button data-pf="reset" class="soft">Reset my progress</button></div>`}
 let sheetFor=null;
 function openSheet(id){sheetFor=id;const ok=unlocked(id),lab=(typeof LFOR!=='undefined'&&LFOR[id])||[];
  $('sheet').innerHTML=`<div class="sh"><b>${TITLES[id]}</b><p class="soft">${SUBT[id]||''}</p>${ok?`<p>${LESSONS[id].length} steps${S.done[id]?` · best: ${'★'.repeat(S.done[id])}`:''}</p>
  <div class="artnav"><button class="main" data-sh="start">${S.done[id]?'Play again':'Start lesson'}</button><button data-sh="notes">Read the notes</button><button data-sh="quiz">Practice quiz</button>${lab.length?`<button data-sh="lab">See it in the Lab</button>`:''}<button data-sh="close" class="soft">Close</button></div>`:
  `<p>Finish the lessons before this one to unlock it, or turn on “Unlock every lesson” at the bottom of the path.</p><div class="artnav"><button data-sh="notes">Read the notes</button><button data-sh="close" class="soft">Close</button></div>`}</div>`;$('sheet').hidden=false}
-$('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-sh]');if(e.target===$('sheet')||(b&&b.dataset.sh==='close')){$('sheet').hidden=true;return}if(!b)return;const id=sheetFor;$('sheet').hidden=true;
+$('sheet').addEventListener('click',e=>{const g=e.target.closest('button[data-fb]');if(g&&FB){
+  if(g.dataset.fb==='google')FB.google().then(()=>{$('sheet').hidden=true}).catch(err=>{if(!/popup-closed|cancelled/.test(err.code||''))openSignIn(['bad','Google sign-in didn’t finish. Try again, or use the email link.'])});
+  if(g.dataset.fb==='email'){const em=$('fbem').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){openSignIn(['bad','Type a full email address first.']);return}
+   FB.email(em).then(()=>openSignIn(['ok','Check '+esc(em)+' for a sign-in link and open it on this device. It can take a minute, so check spam too.'])).catch(()=>openSignIn(['bad','Couldn’t send the link just now. Try again in a minute.']))}
+  return}
+ const b=e.target.closest('button[data-sh]');if(e.target===$('sheet')||(b&&b.dataset.sh==='close')){$('sheet').hidden=true;return}if(!b)return;const id=sheetFor;$('sheet').hidden=true;
  const k=b.dataset.sh;if(k==='start')startLesson(id);else if(k==='notes'){location.hash='primer';go('primer');showTopic(id)}else if(k==='quiz'){location.hash='quiz';go('quiz');startTQ(id)}else if(k==='lab'){location.hash='lab';go('lab');openLab(LFOR[id][0])}});
 let resetArm=false;
 $('path').addEventListener('click',e=>{const n=e.target.closest('button[data-node]');if(n){openSheet(n.dataset.node);return}const f=e.target.closest('button[data-pf]');if(!f)return;
  if(f.dataset.pf==='notes'){location.hash='primer';go('primer');showToc()}
+ if(f.dataset.pf==='signin')openSignIn();
+ if(f.dataset.pf==='out'&&FB)FB.out().then(()=>{CU=null;drawAcct()});
  if(f.dataset.pf==='reset'){if(!resetArm){resetArm=true;f.textContent='Tap again to erase XP, streak and lessons';setTimeout(()=>{resetArm=false;drawPath()},4000);return}S=defS();saveS();resetArm=false;drawStats();drawPath()}});
 $('path').addEventListener('change',e=>{if(e.target.id==='unlockall'){S.all=e.target.checked;saveS();drawPath()}});
 // lesson player
