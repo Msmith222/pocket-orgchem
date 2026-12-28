@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ecf1);--soft:light-dark(#596070,#9ea7b6);--line:light-dark(#dfe2e7,#283041);--plate:light-dark(#f4f5f7,#151a22);--red:light-dark(#c1121f,#ff6470);--blue:light-dark(#0b4f8a,#74b6ff);--amber:light-dark(#8a5a00,#f2b54e);--bond:light-dark(#59606c,#a9b1bf)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ecf1);--soft:light-dark(#596070,#9ea7b6);--line:light-dark(#dfe2e7,#283041);--plate:light-dark(#f4f5f7,#151a22);--red:light-dark(#c1121f,#ff6470);--blue:light-dark(#0b4f8a,#74b6ff);--amber:light-dark(#8a5a00,#f2b54e);--bond:light-dark(#59606c,#a9b1bf);--green:light-dark(#2e7d32,#7fd685);--gold:light-dark(#b7791f,#f2b54e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -198,6 +198,84 @@ main{max-width:none}
 .tabbar button[aria-pressed=true] svg{stroke-width:2.4}
 footer{padding-bottom:24px}
 footer p{font-size:14px;color:var(--soft);margin:0;max-width:80ch}
+
+/* game layer */
+.stats{margin-left:auto;display:flex;gap:10px;align-self:center}
+.st{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:15px}
+.st svg{width:20px;height:20px}
+.st.fire svg,.pbig.fire svg{fill:var(--soft)}.st.fire.lit svg,.pbig.fire.lit svg{fill:var(--gold)}
+.st.xp svg,.pbig.xp svg{fill:var(--blue)}.st.hrt svg,.pbig.hrt svg{fill:var(--red)}
+#path{padding-bottom:30px}
+.pcard{background:var(--plate);border-radius:16px;padding:14px 16px;margin:6px 0 18px}
+.prow{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.pbig{display:flex;flex-direction:column;align-items:center;font-size:22px}.pbig svg{width:30px;height:30px}.pbig small{font-size:12px;color:var(--soft);font-weight:400}
+.goal{margin:12px 0 6px;font-size:15px}
+.ubar{border-radius:16px;padding:12px 16px;color:#fff;margin:8px 0 6px}
+.ubar small{display:block;opacity:.85;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px}.ubar b{display:block;font-size:19px}.ubar span{font-size:14px;opacity:.9}
+.u0{background:#0b4f8a}.u1{background:#6a3d9a}.u2{background:#b3402a}.u3{background:#1f7a5c}.u4{background:#8a5a00}.u5{background:#3c4a63}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 20px}
+.nwrap{display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x));position:relative;min-height:112px}
+.node{width:74px;height:70px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .1s}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.node svg{width:34px;height:34px}
+.node.open{background:var(--blue);color:#fff}.node.open svg{fill:#fff}
+.node.done{background:var(--gold);color:#fff}.node.done svg{fill:none;color:#fff}
+.node.locked{background:var(--line);color:var(--soft)}.node.locked svg{fill:var(--soft)}
+.node.cur{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 0 rgba(11,79,138,.45)}50%{box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 12px rgba(11,79,138,0)}}
+.startb{position:absolute;top:-30px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:2px 10px;font-weight:800;font-size:13px;color:var(--blue);letter-spacing:.05em}
+.nlab{font-size:14px;font-weight:600;margin-top:12px;text-align:center;max-width:150px}
+.stars{color:var(--gold);font-size:14px;letter-spacing:1px}
+.pfoot{display:grid;gap:10px;margin-top:10px}.pfoot .soft{border:0;background:none;text-decoration:underline}
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheetbg[hidden]{display:none!important}
+.sh{background:var(--bg);width:min(560px,100%);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.sh>b{font-size:20px}
+body.inlesson .tabbar,body.inlesson .appbar{display:none}
+#lesson{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;width:min(560px,100%);margin:0 auto}
+#lesson[hidden]{display:none!important}
+.ltop{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;padding-top:max(14px,env(safe-area-inset-top,0px))}
+#lclose{border:0;background:none;font-size:22px;min-width:44px;color:var(--soft)}
+.lbar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--green);border-radius:7px;transition:width .35s}
+#lquit{margin:0 16px}
+#lbody{flex:1;overflow:auto;padding:8px 18px 20px}
+.lkind{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:10px 0 4px}
+.lq{font-size:21px;line-height:1.35;margin:4px 0 12px}
+.lopts button{font-size:17px;min-height:52px;border-width:2px;border-radius:14px}
+.lopts button[aria-pressed=true]{border-color:var(--blue);background:var(--plate);color:var(--ink)}
+.lopts button.used{opacity:.35}
+.ordans{list-style:none;padding:12px;margin:0 0 14px;min-height:60px;border:2px dashed var(--line);border-radius:14px;display:grid;gap:8px;counter-reset:o}
+.ordans li{counter-increment:o;display:flex;align-items:center;gap:8px}.ordans li::before{content:counter(o);font-weight:800;color:var(--blue);min-width:1.2em}
+.ordans li.ph::before{content:none}.ordans li.ph{color:var(--soft)}
+.ordans button{flex:1;text-align:left;border-radius:12px;border-width:2px;border-color:var(--blue)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mgrid>div{display:grid;gap:10px;align-content:start}
+.mgrid button{min-height:56px;border-width:2px;border-radius:14px;font-size:15px}
+.mgrid button[aria-pressed=true]{border-color:var(--blue);background:var(--plate)}
+.mgrid button.right{border-color:var(--green);color:var(--green);opacity:.6}
+.mgrid button.wrongp{border-color:var(--red)}
+.tapimg{display:flex;justify-content:center}
+.tapat{fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer}
+.tapat.sel{fill:rgba(11,79,138,.22);stroke:var(--blue)}
+.tapat.ans{stroke:var(--green);stroke-dasharray:4 3}
+.lfb{margin:0;padding:14px 18px;border-top:2px solid var(--line)}
+.lfb.good{background:color-mix(in srgb,var(--green) 14%,var(--bg))}.lfb.good b{color:var(--green);font-size:19px}
+.lfb.bad{background:color-mix(in srgb,var(--red) 12%,var(--bg))}.lfb.bad>b{color:var(--red);font-size:19px}
+.lfb p{margin:6px 0 0}
+.lfoot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+#lcheck{width:100%;min-height:54px;font-size:18px;border-radius:14px}
+#lcheck:disabled{opacity:.45}
+#lslot .tool{margin:0}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.xpfloat{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-weight:800;font-size:22px;color:var(--gold);pointer-events:none;z-index:60;animation:xpup 1.1s forwards}
+@keyframes xpup{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+.lend{text-align:center;position:relative;padding-top:20px}.lend h2{margin:4px 0}
+.endstars{font-size:46px;color:var(--gold);letter-spacing:4px}.endstars span{color:var(--line)}
+.endrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.endrow div{background:var(--plate);border-radius:14px;padding:12px 4px}.endrow b{display:block;font-size:22px}.endrow small{color:var(--soft)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;height:220px}
+.confetti i{position:absolute;top:-10px;left:calc(var(--i)*4.2%);width:8px;height:14px;background:hsl(calc(var(--i)*47),75%,55%);animation:fall 1.6s calc(var(--i)*.04s) ease-in forwards;opacity:0}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(220px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.node.cur,.confetti i,.xpfloat,.shake{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
@@ -210,8 +288,9 @@ footer p{font-size:14px;color:var(--soft);margin:0;max-width:80ch}
 </head>
 <body>
 <div class="app">
-<header class="appbar"><h1>Pocket OrgChem</h1><span id="vtitle">Reaction lab</span></header>
-<main class="band" id="lab">
+<header class="appbar"><h1>Pocket OrgChem</h1><span id="vtitle">Your path</span><div class="stats" id="stats"></div></header>
+<section class="band" id="path" hidden aria-label="Learning path"></section>
+<main class="band" id="lab" hidden>
 <div id="lmenu"><h2 class="ph">Lab</h2><p class="note">Try reactions from the Learn topics. Sandbox items let you drag the molecule yourself; the others step through a reaction.</p><div class="qlist" id="llist"></div></div>
 <div id="lex" hidden><button class="back top" id="lexback">← All experiments</button><div id="lexbody"></div></div>
 <div id="lsand" hidden><button class="back top" id="lsback">← All experiments</button>
@@ -505,8 +584,8 @@ footer p{font-size:14px;color:var(--soft);margin:0;max-width:80ch}
 <h3>Where they sit on the periodic table</h3>
 <p>Tap an element to see its role.</p>
 <label class="tog"><input type="checkbox" id="pten"> Show electronegativity</label>
-<div class="ptwrap"><div class="pt" id="pt"></div></div>
-<div class="ptinfo" id="ptinfo" aria-live="polite"></div>
+<div id="pttool"><div class="ptwrap"><div class="pt" id="pt"></div></div>
+<div class="ptinfo" id="ptinfo" aria-live="polite"></div></div>
 <p class="note" id="ptenkey" hidden>Darker blue pulls electrons harder. Noble gases He, Ne and Ar have no value on this scale.</p>
 <div class="key" id="ptkey"><span><i class="k both"></i>Nucleophile and leaving group</span><span><i class="k nu"></i>Nucleophile</span><span><i class="k weak"></i>Weak at both</span><span><i class="k metal"></i>Partner metal</span></div>
 <div class="trends">
@@ -708,7 +787,9 @@ footer p{font-size:14px;color:var(--soft);margin:0;max-width:80ch}
 </article>
 </section>
 <footer class="band"><p>Simplified for learning. Real SN2 reactions also depend on the solvent and temperature; polar aprotic solvents such as acetone or DMSO speed them up.</p></footer>
-<nav class="tabbar" aria-label="Sections"><button id="tab-primer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .8v13.2c-3-2-6-2-9-.8zM21 5.5c-3-1.2-6-1.2-9 .8v13.2c3-2 6-2 9-.8z"/></svg>Learn</button><button id="tab-lab" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.3A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.3 15h9.4"/></svg>Lab</button><button id="tab-quiz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Quiz</button></nav>
+<div id="sheet" class="sheetbg" hidden></div>
+<section id="lesson" hidden aria-label="Lesson"><div class="ltop"><button id="lclose" aria-label="Quit lesson">✕</button><div class="lbar"><i id="lprog"></i></div><span id="lhearts" class="st hrt"></span></div><p id="lquit" class="soft" hidden>Tap ✕ again to quit. This lesson’s progress will be lost.</p><div id="lbody" aria-live="polite"></div><div id="lfb" class="lfb" hidden></div><div class="lfoot"><button class="main" id="lcheck">Check</button></div></section>
+<nav class="tabbar" aria-label="Sections"><button id="tab-primer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .8v13.2c-3-2-6-2-9-.8zM21 5.5c-3-1.2-6-1.2-9 .8v13.2c3-2 6-2 9-.8z"/></svg>Learn</button><button id="tab-lab" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.3A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.3 15h9.4"/></svg>Lab</button><button id="tab-quiz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Practice</button></nav>
 </div>
 <script>
 // --- skeletal structure drawer (mini SMILES)
@@ -784,6 +865,7 @@ const MOL=(()=>{
    if(a.q){const qx=left?X[i]+(a.el.length*10.5)/2+3:X[i]-(a.el.length*10.5)/2+w+1;t+=`<text x="${qx.toFixed(1)}" y="${(Y[i]-8).toFixed(1)}" font-size="13" font-weight="700" style="fill:var(${col})">${a.q>0?'+':'−'}</text>`}
    if(a.r){const rx=left?X[i]+(a.el.length*10.5)/2+6:X[i]-(a.el.length*10.5)/2+w+5;t+=`<circle cx="${rx.toFixed(1)}" cy="${(Y[i]-6).toFixed(1)}" r="3.2" style="fill:var(${col})"/>`;maxx=Math.max(maxx,rx+6)}
    minx=Math.min(minx,left?X[i]-w:X[i]-6);maxx=Math.max(maxx,left?X[i]+8+(a.q?12:0):X[i]+w+(a.q?10:0))});
+  if(o.tap)at.forEach((a,i)=>{t+=`<circle class="tapat" data-ai="${i}" cx="${X[i].toFixed(1)}" cy="${Y[i].toFixed(1)}" r="15"/>`});
   const pad=12,vx=minx-pad,vy=miny-pad-8,vw=maxx-minx+2*pad,vh=maxy-miny+2*pad+12;
   return`<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" class="mol" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" width="${(vw*(o.s||1)).toFixed(0)}" height="${(vh*(o.s||1)).toFixed(0)}" role="img" aria-label="${o.alt||'structure'}"><g style="stroke:var(--ink)" stroke-width="2.2" stroke-linecap="round">${g}</g>${t}</svg>`}
  // scene: "A + B >reagent> C"
@@ -1158,7 +1240,7 @@ function drawQ(){
 function drop(i){
  const q=Q.cur;if(!q||q.solved||q.tried.includes(i)){home(1);return}
  q.last=i;
- if(i===q.ans){q.solved=true;if(!q.missed)Q.score++;drawQ();animCard(i);$('qnext').focus({preventScroll:true})}
+ if(i===q.ans){q.solved=true;if(!q.missed){Q.score++;addXP(5)}drawQ();animCard(i);$('qnext').focus({preventScroll:true})}
  else{q.tried.push(i);q.missed=true;home(1);drawQ();animCard(i)}
 }
 function endRound(){
@@ -1781,7 +1863,7 @@ function drawTQ(){const s=tqs,el=$('tqbody');$('tqt').textContent=TITLES[s.id];
  const q=s.qs[s.i];$('tqn').textContent=`Question ${s.i+1} of ${s.qs.length}`;
  el.innerHTML=`<p class="qp">${q.q}</p>${q.img?`<div class="qimg">${MOL.scene(q.img)}</div>`:''}<div class="chips2 col" id="tqo">${q.opts.map((o,j)=>`<button data-o="${j}">${OIMG[o.t]?`<span class="oimg">${MOL.scene(OIMG[o.t],{s:.75})}</span>`:''}<span>${o.t}</span></button>`).join('')}</div><p class="qa" id="tqf" aria-live="polite"></p><div class="artnav"><button class="main" id="tqnext" hidden>${s.i+1<s.qs.length?'Next question':'See your score'}</button></div>`}
 $('tq').addEventListener('click',e=>{const s=tqs;if(!s)return;const o=e.target.closest('button[data-o]'),a=e.target.closest('button[data-tqa]');
- if(o){const q=s.qs[s.i];if(q.done)return;q.done=true;const ok=q.opts[+o.dataset.o].ok;if(ok)s.score++;
+ if(o){const q=s.qs[s.i];if(q.done)return;q.done=true;const ok=q.opts[+o.dataset.o].ok;if(ok){s.score++;addXP(5)}
   $('tqo').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;b.classList.toggle('right',q.opts[j].ok);b.classList.toggle('wrongp',b===o&&!ok)});
   $('tqf').innerHTML=`<strong class="${ok?'ok':'bad'}">${ok?'Right.':'Not quite.'}</strong> ${q.e}`;$('tqnext').hidden=false;return}
  if(e.target.id==='tqnext'){s.i++;drawTQ();scrollTo(0,0);return}
@@ -1875,16 +1957,259 @@ document.querySelectorAll('#primer article').forEach(a=>{const ids=LFOR[a.id];if
 $('primer').addEventListener('click',e=>{const b=e.target.closest('button[data-labx]');if(!b)return;location.hash='lab';go('lab');openLab(b.dataset.labx)});
 drawLMenu();
 
+// --- lesson content. Step kinds: learn, tf, mc, tap, order, match, tool, ref (topic quiz question)
+const L=(t,img)=>({k:'learn',t,img}),TF=(q,a,e,img)=>({k:'tf',q,a,e,img}),MC=(q,o,e,img)=>({k:'mc',q,o,e,img}),
+ TAP=(q,smi,ans,e)=>({k:'tap',q,smi,ans,e}),ORD=(q,items,e)=>({k:'order',q,items,e}),MAT=(q,pairs,e)=>({k:'match',q,pairs,e}),
+ TOOL=(tool,goal)=>({k:'tool',tool,goal}),REF=id=>({k:'ref',id});
+const LESSONS={
+'p-en':[L('Atoms in a bond tug on the shared electrons. <b>Electronegativity</b> is how hard each one pulls.','CBr'),
+ ORD('Put these in order, strongest pull first.',['F','O','N','C'],'Across a row the pull rises: C < N < O < F. Fluorine pulls hardest of all.'),
+ L('Down a column the pull drops, because the outer electrons sit farther from the nucleus: F > Cl > Br > I.'),
+ TF('Bromine pulls on electrons harder than fluorine.',false,'Fluorine sits above bromine, so it pulls harder.'),
+ TOOL('bb','Build a few bonds. Find one where carbon ends up δ+.'),
+ TAP('In bromomethane, tap the atom that ends up δ+.','CBr',[0],'Bromine pulls the electrons away, so carbon is left δ+. That is where nucleophiles attack.'),
+ REF('p-en#2'),
+ MC('Which bond is the most polar?',['C–F','C–Br','C–I','C–C'],'Fluorine differs most from carbon (by 1.43), so C–F is the most polar.'),
+ REF('p-en#5')],
+'p-bo':[L('<b>Formal charge</b> = valence electrons − lone-pair electrons − bonds.','[OH-]'),
+ TOOL('fc','Set oxygen to 1 bond and 3 lone pairs. What charge do you get?'),
+ MC('What is the formal charge on oxygen in hydroxide?',['−1','0','+1'],'6 − 6 − 1 = −1.','[OH-]'),
+ L('Count the groups around an atom (atoms plus lone pairs). Four groups: sp³. Three: sp². Two: sp.','C=CC#N'),
+ MAT('Match each carbon to its hybridization.',[['Carbon in CH₄','sp³'],['Carbon in C=C','sp²'],['Carbon in C≡C','sp']],'Four groups make sp³, three make sp², two make sp.'),
+ TAP('Tap an sp carbon.','CC#C',[1,2],'Each carbon of the triple bond has two groups, so it is sp.'),
+ L('<b>Resonance</b>: same atoms, electrons moved. Acetate shares its negative charge between two oxygens.','CC(=O)[O-]'),
+ TOOL('res','Step through the arrows and watch the charge move.'),
+ TF('In resonance forms, atoms move to new positions.',false,'Only electrons move. If an atom moves, it is a different molecule.'),
+ REF('p-bo#5')],
+'p-ab':[L('An <b>acid</b> gives up H⁺. A <b>base</b> takes it.','CC(=O)O + [OH-] > > CC(=O)[O-] + [OH2]'),
+ L('<b>pKa</b> measures acid strength. Lower pKa means a stronger acid, and each step of 1 is ten times stronger.'),
+ ORD('Put these in order, strongest acid first.',['HCl (pKa −7)','CH₃COOH (4.8)','H₂O (15.7)','NH₃ (38)'],'Lowest pKa is the strongest acid.'),
+ TF('The stronger the acid, the weaker its conjugate base.',true,'An acid that lets go of H⁺ easily leaves a base that does not want it back.'),
+ L('Equilibrium favors the side with the <b>weaker</b> acid, the one with the higher pKa.'),
+ MC('CH₃COOH + HO⁻ ⇌ CH₃COO⁻ + H₂O. Which side is favored?',['The right side (products)','The left side (starting materials)'],'Water (15.7) is a much weaker acid than acetic acid (4.8), so the products win.','CC(=O)O + [OH-]'),
+ TOOL('ario','Flip through the four factors that make an acid strong.'),
+ MAT('Match each pair to the factor that explains it.',[['HI beats HF','Atom size'],['Acetic acid beats ethanol','Resonance'],['CF₃CH₂OH beats ethanol','Induction'],['Acetylene beats ethane','Orbital']],'Size, resonance, induction and orbital all steady the conjugate base.'),
+ REF('p-ab#4')],
+'p-fg':[L('A <b>functional group</b> is the part of a molecule that reacts. Spot it and you know what to expect.','CCO'),
+ MAT('Match each group to its name.',[['C–OH','Alcohol'],['C–O–C','Ether'],['C=O between two carbons','Ketone'],['COOH','Carboxylic acid']],'Look at what is bonded to the oxygen.'),
+ TOOL('fgs','Name a few molecules.'),
+ MC('Which group is this?',['Ester','Ether','Ketone','Carboxylic acid'],'C=O with an O–carbon on the same carbon is an ester.','CC(=O)OC'),
+ L('Names start from the longest chain: meth (1), eth (2), prop (3), but (4), pent (5), hex (6).'),
+ ORD('Put these roots in order, shortest chain first.',['meth','eth','prop','but','pent','hex'],'1, 2, 3, 4, 5 and 6 carbons.'),
+ TOOL('nm','Move the OH along a chain and watch the number change.'),
+ MC('Name this alcohol.',['Butan-2-ol','Butan-3-ol','Propan-2-ol','Butan-1-ol'],'Four carbons, and numbering from the nearer end puts the OH on carbon 2.','CCC(O)C'),
+ REF('p-fg#4')],
+'p-cf':[L('Single bonds spin. Each shape along the way is a <b>conformation</b>.','CCCC'),
+ TOOL('nw','Spin butane. Find the lowest-energy shape.'),
+ MC('Which butane conformation has the lowest energy?',['Anti','Gauche','Eclipsed','Fully eclipsed'],'Anti puts the two methyls as far apart as they can be.'),
+ ORD('Order these from lowest to highest energy.',['Anti','Gauche','Eclipsed','Fully eclipsed'],'Anti 0, gauche about 3.8, eclipsed about 16, fully eclipsed about 19 kJ/mol.'),
+ L('Cyclohexane sits in a <b>chair</b>. Each carbon has one axial spot (up or down) and one equatorial spot (out to the side).','CC1CCCCC1'),
+ TOOL('chair','Flip the ring and watch where the methyl goes.'),
+ TF('After a ring flip, an axial group becomes equatorial.',true,'A flip swaps axial and equatorial, but up stays up.'),
+ REF('p-cf#5')],
+'p-nu':[L('A <b>nucleophile</b> brings an electron pair to an electron-poor atom.','CBr + [OH-]'),
+ TF('A negative charge makes a nucleophile stronger.',true,'Extra electrons make it more eager to share them.'),
+ MC('Which is the stronger nucleophile?',['CH₃O⁻','CH₃OH'],'Same oxygen, but the negative charge makes methoxide far more eager.'),
+ ORD('Across one row, strongest nucleophile first.',['H₂N⁻','HO⁻','F⁻'],'Nitrogen is the least electronegative, so it holds its lone pair most loosely.'),
+ L('In water or alcohols, bigger is better: I⁻ > Br⁻ > Cl⁻ > F⁻. Small ions get caged by the solvent.'),
+ TOOL('rank','Rank the nucleophiles from strongest to weakest.'),
+ REF('p-nu#4'),REF('p-nu#3')],
+'p-lg':[L('A <b>leaving group</b> takes the bond’s electrons with it. Weak, stable bases leave best.','CCBr'),
+ ORD('Best leaving group first.',['I⁻','Br⁻','Cl⁻','F⁻'],'HI is the strongest acid of the four, so I⁻ is the weakest base and leaves best.'),
+ TF('Hydroxide (HO⁻) is a good leaving group.',false,'HO⁻ is a strong base, so it refuses to leave.'),
+ L('Fix a bad OH: add acid to make OH₂⁺, which leaves as water. Or turn it into a tosylate.','CCO >acid> CC[OH2+]'),
+ TOOL('lgc','Compare a few leaving groups.'),
+ TAP('Tap the atom that leaves when this reacts by SN2.','CC[OH2+]',[2],'The protonated oxygen leaves as a neutral water molecule.'),
+ REF('p-lg#3'),REF('p-lg#5')],
+'p-pt':[L('Where an element sits predicts its job: its size, charge and electronegativity decide how it behaves.'),
+ TOOL('pttool','Tap a few elements to see their roles.'),
+ REF('p-pt#0'),
+ MAT('Match each element to its job.',[['Iodine','Great at both jobs'],['Fluorine','Weak at both jobs'],['Sulfur','Strong nucleophile'],['Nitrogen anion','Strong base, never leaves']],'Size helps both jobs; small, electronegative atoms hold on too tightly.'),
+ REF('p-pt#1'),REF('p-pt#3')],
+'p-st':[L('A <b>stereocenter</b> is a carbon holding four different groups.','CC(Br)CC'),
+ TAP('Tap the stereocenter.','CC(Br)CC',[1],'That carbon holds H, Br, CH₃ and CH₂CH₃: four different groups.'),
+ TAP('Tap the stereocenter.','CCC(C)O',[2],'It holds OH, CH₃, CH₂CH₃ and H.'),
+ L('Rank the four groups by atomic number. Point the lowest one away, then trace 1 → 2 → 3. Clockwise is <b>R</b>; counterclockwise is <b>S</b>.'),
+ ORD('Rank by priority, highest first.',['–Br','–OH','–CH₃','–H'],'Higher atomic number at the first atom wins: Br 35, O 8, C 6, H 1.'),
+ TOOL('rs','Tap the groups in priority order to name each center R or S.'),
+ REF('p-st#4'),REF('p-st#5')],
+'p-st2':[L('Two stereocenters give up to four stereoisomers.','CC(Br)C(Cl)C'),
+ MAT('Match each description to its name.',[['Every center flipped','Enantiomers'],['Some centers flipped','Diastereomers'],['Has an internal mirror plane','Meso']],'Mirror images are enantiomers; partial flips are diastereomers.'),
+ TOOL('st2','Set R or S on two molecules and compare them.'),
+ REF('p-st2#0'),
+ TF('(2R,3S)-2,3-Dibromobutane is chiral.',false,'It is meso: a mirror plane cuts it into matching halves.','CC(Br)C(Br)C'),
+ L('For alkenes, rank the groups on each end. <b>Z</b>: top groups on the same side. <b>E</b>: opposite sides.','C/C=C\\C'),
+ MC('This alkene is…',['E (trans)','Z (cis)'],'The two methyls point opposite ways, so it is E.','C/C=C/C'),
+ REF('p-st2#1')],
+'p-sn1':[L('<b>SN1</b>: the leaving group leaves first, then the nucleophile attacks the carbocation.','CC(C)(C)Br > > C[C+](C)C + [Br-]'),
+ ORD('Put the steps of SN1 in water in order.',['Br⁻ leaves','Water attacks the cation','A proton is removed'],'Leave, attack, then tidy up the extra proton.'),
+ ORD('Most stable carbocation first.',['Tertiary','Secondary','Primary','Methyl'],'Each attached carbon pushes a little electron density toward the positive center.'),
+ TOOL('sn1s','Step through the SN1 mechanism.'),
+ TF('Doubling the nucleophile doubles the SN1 rate.',false,'The nucleophile joins after the slow step, so it does not change the rate.'),
+ REF('p-sn1#2'),REF('p-sn1#3'),REF('p-sn1#5')],
+'p-el':[L('<b>Elimination</b> removes an H and a leaving group from neighboring carbons to make a C=C.','CC(C)(C)Br > > CC(C)=C'),
+ TAP('Tap a carbon that holds a β-hydrogen.','CC(Br)C',[0,3],'β carbons are the neighbors of the carbon holding the Br.'),
+ TOOL('e2s','Step through E2.'),
+ L('<b>E2</b>: one step with a strong base, H and leaving group lined up opposite. <b>E1</b>: carbocation first, then a weak base takes H, usually with heat.'),
+ MAT('Match each description to its mechanism.',[['One step, strong base','E2'],['Cation first, heat','E1']],'E2 is concerted; E1 waits for the cation.'),
+ REF('p-el#2'),
+ TF('Bulky bases give more of the less substituted alkene.',true,'Bulky bases grab the easy, outer hydrogens.'),
+ REF('p-el#5')],
+'p-which':[L('Four paths: <b>SN2, SN1, E2, E1</b>. The carbon and the reagent decide which one wins.'),
+ TOOL('mpick','Try a few combinations.'),
+ MAT('Match each setup to the main path.',[['Methyl + strong nucleophile','SN2'],['Tertiary + strong base','E2'],['Tertiary + water, cool','SN1'],['Tertiary + weak base, heat','E1']],'Crowding blocks SN2; strong bases favor E2; weak nucleophiles wait for a cation.'),
+ REF('p-which#0'),REF('p-which#1'),REF('p-which#2'),REF('p-which#3')],
+'p-ak':[L('A π bond is an electron cloud. Electron-poor things add across it.','CC=C'),
+ L('With HBr, H⁺ adds first to make the more stable cation, then Br⁻ joins it. This is <b>Markovnikov</b> addition.','CC=C + Br > > CC(Br)C'),
+ MC('Propene + HBr gives mainly…',['2-Bromopropane','1-Bromopropane'],'The cation forms on the middle carbon, so Br ends up there.','CC=C >HBr> ?'),
+ MAT('Match each reagent to what it does to propene.',[['HBr','Br on the middle carbon'],['HBr + peroxides','Br on the end carbon'],['BH₃, then H₂O₂/NaOH','OH on the end carbon'],['Br₂','Br on both carbons']],'Peroxides and hydroboration flip the regiochemistry.'),
+ TOOL('akr','Try reagents on propene and on the alkynes.'),
+ REF('p-ak#3'),REF('p-ak#4'),
+ TF('Lindlar’s catalyst turns an alkyne into a trans alkene.',false,'Lindlar gives the cis alkene. Sodium in ammonia gives trans.')],
+'p-rad':[L('A <b>radical</b> has one unpaired electron. Light splits Br₂ into two Br• radicals.','BrBr >light> [Br.] + [Br.]'),
+ ORD('Put the chain steps in order.',['Initiation','Propagation','Termination'],'Start the chain, keep it going, then end it.'),
+ ORD('Most stable radical first.',['Tertiary','Secondary','Primary','Methyl'],'Same order as carbocations.'),
+ TAP('Br• takes an H from which carbon? Tap it.','CC(C)C',[1],'Taking the tertiary H makes the most stable radical.'),
+ TOOL('rad','Compare chlorine and bromine on the same alkane.'),
+ REF('p-rad#3'),REF('p-rad#4')],
+'p-al':[L('Alcohols turn into almost anything, but the OH has to be made to leave first.','CCO'),
+ MAT('Match each reaction to its product.',[['Primary alcohol + PCC','Aldehyde'],['Primary alcohol + H₂CrO₄','Carboxylic acid'],['Secondary alcohol + PCC','Ketone'],['Tertiary alcohol + PCC','No reaction']],'Oxidants remove the H on the carbon holding the OH.'),
+ TOOL('alr','Try reagents on each alcohol and on the epoxide.'),
+ REF('p-al#4'),
+ TAP('Under basic conditions, methoxide attacks which ring carbon? Tap it.','CC1(C)CO1',[3],'Strong nucleophiles do SN2 at the less crowded CH₂.'),
+ REF('p-al#1'),REF('p-al#3')],
+'p-sy':[L('Multistep problems: compare the start and target, then work backwards one reaction at a time.','CC=C >?> CCC=O'),
+ ORD('Order the reagents to turn propyne into cis-but-2-ene.',['NaNH₂','CH₃I','H₂, Lindlar’s catalyst'],'Make the acetylide, add the carbon, then reduce to the cis alkene.'),
+ TOOL('syn','Solve a route, one reagent at a time.'),
+ REF('p-sy#0'),REF('p-sy#3'),REF('p-sy#5')],
+'p-sp':[L('<b>IR</b> shows which bonds are present. A strong dip near 1715 cm⁻¹ means C=O; a broad one near 3300 means O–H.'),
+ TOOL('ir','Match a few functional groups to their IR sketches.'),
+ MAT('Match each method to what it tells you.',[['IR','Functional groups'],['¹H NMR','Neighboring hydrogens'],['¹³C NMR','Kinds of carbon'],['Mass spec','Molar mass']],'Each method answers a different question.'),
+ MC('How many ¹H NMR signals does this molecule give?',['1','2','3'],'All six hydrogens are in the same environment.','COC'),
+ REF('p-sp#3'),REF('p-sp#5')]};
+
+// --- game layer: progress, path, lesson player
+const SKEY='pocket-orgchem-v1',GOAL=50,HMAX=5,HREFILL=15*60e3;
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const defS=()=>({xp:0,day:{},streak:0,last:null,hearts:HMAX,hts:Date.now(),done:{},all:false});
+let S=(()=>{try{return Object.assign(defS(),JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){return defS()}})();
+const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+function regen(){const now=Date.now();if(S.hearts>=HMAX){S.hts=now;return}const k=Math.floor((now-S.hts)/HREFILL);if(k>0){S.hearts=Math.min(HMAX,S.hearts+k);S.hts+=k*HREFILL;saveS()}}
+const streakNow=()=>{const t=ymd(Date.now()),y=ymd(Date.now()-864e5);return S.last===t||S.last===y?S.streak:0};
+const todayXP=()=>S.day[ymd(Date.now())]||0;
+function addXP(n){const t=ymd(Date.now()),y=ymd(Date.now()-864e5);if(S.last!==t){S.streak=S.last===y?S.streak+1:1;S.last=t}S.day[t]=(S.day[t]||0)+n;S.xp+=n;saveS();drawStats();
+ const f=document.createElement('div');f.className='xpfloat';f.textContent='+'+n+' XP';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+const ICON={fire:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .3 2 1.3 3 2.5 3.5C11 7.5 12 5 12 2z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+ check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ flask:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.3A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
+function drawStats(){regen();$('stats').innerHTML=`<span class="st fire${todayXP()?' lit':''}" title="Day streak">${ICON.fire}<b>${streakNow()}</b></span><span class="st xp" title="Total XP">${ICON.bolt}<b>${S.xp}</b></span><span class="st hrt" title="Hearts">${ICON.heart}<b>${S.hearts}</b></span>`;
+ if(!$('path').hidden)drawPath()}
+// path
+const ORDER=()=>Object.keys(TITLES).filter(k=>LESSONS[k]);
+const unlocked=id=>{if(S.all)return true;const o=ORDER(),i=o.indexOf(id);return i<=0||o.slice(0,i).every(k=>S.done[k])};
+const SUBT={};document.querySelectorAll('#jump button[data-to]').forEach(b=>SUBT[b.dataset.to]=b.querySelector('span').textContent);
+function drawPath(){const o=ORDER(),cur=o.find(k=>!S.done[k]&&unlocked(k)),tx=todayXP(),off=[0,44,70,44,0,-44,-70,-44];let n=0;
+ const head=`<div class="pcard"><div class="prow"><span class="pbig fire${tx?' lit':''}">${ICON.fire}<b>${streakNow()}</b><small>day streak</small></span><span class="pbig hrt">${ICON.heart}<b>${S.hearts}</b><small>hearts</small></span><span class="pbig xp">${ICON.bolt}<b>${S.xp}</b><small>total XP</small></span></div>
+ <p class="goal">Daily goal: <b>${Math.min(tx,GOAL)} / ${GOAL} XP</b>${tx>=GOAL?' · reached!':''}</p><div class="bar"><i style="width:${Math.min(100,tx/GOAL*100)}%"></i></div></div>`;
+ const units=[...document.querySelectorAll('#jump .tocg')].map((g,u)=>{const ids=[...g.nextElementSibling.querySelectorAll('button[data-to]')].map(b=>b.dataset.to).filter(k=>LESSONS[k]);
+  return`<section class="unit"><div class="ubar u${u%6}"><small>Unit ${u+1}</small><b>${g.dataset.g}</b><span>${g.querySelector('span').textContent}</span></div><div class="nodes">${ids.map(k=>{const d=S.done[k],ok=unlocked(k),isCur=k===cur,x=off[n++%8];
+   return`<div class="nwrap" style="--x:${x}px">${isCur?'<span class="startb">START</span>':''}<button class="node ${d?'done':ok?'open':'locked'}${isCur?' cur':''}" data-node="${k}" aria-label="${TITLES[k]}${d?', finished':ok?'':', locked'}">${d?ICON.check:ok?ICON.star:ICON.lock}</button><span class="nlab">${TITLES[k]}</span>${d?`<span class="stars">${'★'.repeat(d)}${'☆'.repeat(3-d)}</span>`:''}</div>`}).join('')}</div></section>`}).join('');
+ $('path').innerHTML=head+units+`<div class="pfoot"><button data-pf="notes">Read all the notes</button><label class="tog"><input type="checkbox" id="unlockall" ${S.all?'checked':''}> Unlock every lesson</label><button data-pf="reset" class="soft">Reset my progress</button></div>`}
+let sheetFor=null;
+function openSheet(id){sheetFor=id;const ok=unlocked(id),lab=(typeof LFOR!=='undefined'&&LFOR[id])||[];
+ $('sheet').innerHTML=`<div class="sh"><b>${TITLES[id]}</b><p class="soft">${SUBT[id]||''}</p>${ok?`<p>${LESSONS[id].length} steps${S.done[id]?` · best: ${'★'.repeat(S.done[id])}`:''}</p>
+ <div class="artnav"><button class="main" data-sh="start">${S.done[id]?'Play again':'Start lesson'}</button><button data-sh="notes">Read the notes</button><button data-sh="quiz">Practice quiz</button>${lab.length?`<button data-sh="lab">See it in the Lab</button>`:''}<button data-sh="close" class="soft">Close</button></div>`:
+ `<p>Finish the lessons before this one to unlock it, or turn on “Unlock every lesson” at the bottom of the path.</p><div class="artnav"><button data-sh="notes">Read the notes</button><button data-sh="close" class="soft">Close</button></div>`}</div>`;$('sheet').hidden=false}
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-sh]');if(e.target===$('sheet')||(b&&b.dataset.sh==='close')){$('sheet').hidden=true;return}if(!b)return;const id=sheetFor;$('sheet').hidden=true;
+ const k=b.dataset.sh;if(k==='start')startLesson(id);else if(k==='notes'){location.hash='primer';go('primer');showTopic(id)}else if(k==='quiz'){location.hash='quiz';go('quiz');startTQ(id)}else if(k==='lab'){location.hash='lab';go('lab');openLab(LFOR[id][0])}});
+let resetArm=false;
+$('path').addEventListener('click',e=>{const n=e.target.closest('button[data-node]');if(n){openSheet(n.dataset.node);return}const f=e.target.closest('button[data-pf]');if(!f)return;
+ if(f.dataset.pf==='notes'){location.hash='primer';go('primer');showToc()}
+ if(f.dataset.pf==='reset'){if(!resetArm){resetArm=true;f.textContent='Tap again to erase XP, streak and lessons';setTimeout(()=>{resetArm=false;drawPath()},4000);return}S=defS();saveS();resetArm=false;drawStats();drawPath()}});
+$('path').addEventListener('change',e=>{if(e.target.id==='unlockall'){S.all=e.target.checked;saveS();drawPath()}});
+// lesson player
+let LS=null;const toolHome={};
+function expand(st){if(st.k!=='ref')return st;const[k,n]=st.id.split('#'),q=TQ[k][+n];return{k:'mc',q:q[0],o:q[1],e:q[2],img:QIMG[st.id]}}
+function startLesson(id){regen();if(S.hearts<=0){outOfHearts(id);return}
+ LS={id,q:LESSONS[id].map(expand).map(s=>Object.assign({},s)),i:0,total:LESSONS[id].length,right:0,wrong:0,xp:0,};$('lesson').hidden=false;document.body.classList.add('inlesson');drawStep()}
+function endLesson(){restoreTool();$('lesson').hidden=true;document.body.classList.remove('inlesson');LS=null;drawStats();drawPath()}
+function restoreTool(){const el=document.querySelector('#lbody .tool, #lbody #pttool');if(el&&toolHome[el.id]){toolHome[el.id].replaceWith(el);delete toolHome[el.id]}}
+function drawStep(){restoreTool();const s=LS.q[LS.i],done=LS.i;$('lprog').style.width=(Math.min(done,LS.q.length)/LS.q.length*100)+'%';$('lhearts').innerHTML=ICON.heart+'<b>'+S.hearts+'</b>';
+ LS.sel=null;LS.ord=[];$('lfb').hidden=true;$('lfb').className='lfb';const body=$('lbody'),btn=$('lcheck');btn.disabled=true;btn.textContent='Check';btn.dataset.mode='check';
+ const pic=s.img?`<div class="qimg">${MOL.scene(s.img,{s:1.1})}</div>`:'';
+ if(s.k==='learn'){body.innerHTML=`<p class="lkind">New idea</p><p class="lq">${s.t}</p>${pic}`;btn.disabled=false;btn.textContent='Continue';btn.dataset.mode='next';return}
+ if(s.k==='tool'){body.innerHTML=`<p class="lkind">Try it</p><p class="lq">${s.goal}</p><div id="lslot"></div>`;const el=$(s.tool);if(el){const ph=document.createElement('span');ph.hidden=true;el.replaceWith(ph);toolHome[s.tool]=ph;$('lslot').appendChild(el)}
+  btn.textContent='Continue';btn.dataset.mode='next';btn.disabled=true;const en=()=>{btn.disabled=false};$('lslot').addEventListener('click',en,{once:true});setTimeout(en,4000);return}
+ if(s.k==='tf'){body.innerHTML=`<p class="lkind">True or false?</p><p class="lq">${s.q}</p>${pic}<div class="chips2 col lopts">${['True','False'].map((t,j)=>`<button data-opt="${j}">${t}</button>`).join('')}</div>`;return}
+ if(s.k==='mc'){if(!s.sh)s.sh=shuf(s.o.map((t,j)=>({t,ok:j===0})));body.innerHTML=`<p class="lkind">Pick one</p><p class="lq">${s.q}</p>${pic}<div class="chips2 col lopts">${s.sh.map((o,j)=>`<button data-opt="${j}">${OIMG[o.t]?`<span class="oimg">${MOL.scene(OIMG[o.t],{s:.75})}</span>`:''}<span>${o.t}</span></button>`).join('')}</div>`;return}
+ if(s.k==='tap'){body.innerHTML=`<p class="lkind">Tap the structure</p><p class="lq">${s.q}</p><div class="qimg tapimg">${MOL.svgOf(s.smi,{s:1.6,tap:1})}</div>`;return}
+ if(s.k==='order'){if(!s.sh){do{s.sh=shuf(s.items)}while(s.items.length>1&&s.sh.join()===s.items.join())}drawOrder(s);return}
+ if(s.k==='match'){if(!s.L){s.L=shuf(s.pairs.map(p=>p[0]));s.R=shuf(s.pairs.map(p=>p[1]));s.got=[]}drawMatch(s);return}}
+function drawOrder(s){$('lbody').innerHTML=`<p class="lkind">Put in order</p><p class="lq">${s.q}</p><ol class="ordans">${LS.ord.map((t,j)=>`<li><button data-oa="${j}">${t}</button></li>`).join('')||'<li class="ph">Tap the items below in order</li>'}</ol><div class="chips2 col lopts">${s.sh.map((t,j)=>`<button data-ob="${j}" ${LS.ord.includes(t)?'disabled class="used"':''}>${t}</button>`).join('')}</div>`;$('lcheck').disabled=LS.ord.length!==s.items.length}
+function drawMatch(s){$('lbody').innerHTML=`<p class="lkind">Match the pairs</p><p class="lq">${s.q}</p><div class="mgrid"><div>${s.L.map((t,j)=>`<button data-ml="${j}" ${s.got.includes(t)?'disabled class="right"':''}>${t}</button>`).join('')}</div><div>${s.R.map((t,j)=>`<button data-mr="${j}" ${s.got.some(l=>s.pairs.find(p=>p[0]===l)[1]===t)?'disabled class="right"':''}>${t}</button>`).join('')}</div></div>`;LS.ml=null}
+$('lbody').addEventListener('click',e=>{if(!LS)return;const s=LS.q[LS.i];if($('lcheck').dataset.mode==='next'&&s.k!=='tool'&&s.k!=='learn'&&!$('lfb').hidden)return;
+ const o=e.target.closest('button[data-opt]');if(o){$('lbody').querySelectorAll('button[data-opt]').forEach(b=>b.setAttribute('aria-pressed',b===o));LS.sel=+o.dataset.opt;$('lcheck').disabled=false;return}
+ const a=e.target.closest('.tapat');if(a){$('lbody').querySelectorAll('.tapat').forEach(c=>c.classList.toggle('sel',c===a));LS.sel=+a.dataset.ai;$('lcheck').disabled=false;return}
+ const ob=e.target.closest('button[data-ob]');if(ob){LS.ord.push(s.sh[+ob.dataset.ob]);drawOrder(s);return}
+ const oa=e.target.closest('button[data-oa]');if(oa){LS.ord.splice(+oa.dataset.oa,1);drawOrder(s);return}
+ const ml=e.target.closest('button[data-ml]'),mr=e.target.closest('button[data-mr]');
+ if(ml){LS.ml=s.L[+ml.dataset.ml];$('lbody').querySelectorAll('button[data-ml]').forEach(b=>b.setAttribute('aria-pressed',b===ml));return}
+ if(mr&&LS.ml!=null){const r=s.R[+mr.dataset.mr],ok=s.pairs.some(p=>p[0]===LS.ml&&p[1]===r);
+  if(ok){s.got.push(LS.ml);drawMatch(s);if(s.got.length===s.pairs.length){LS.matchMiss=LS.matchMiss||0;feedback(true,s)}}
+  else{mr.classList.add('shake','wrongp');LS.matchMiss=(LS.matchMiss||0)+1;setTimeout(()=>mr.classList.remove('shake','wrongp'),500)}}});
+function judge(s){if(s.k==='tf')return(LS.sel===0)===s.a;if(s.k==='mc')return s.sh[LS.sel].ok;if(s.k==='tap')return s.ans.includes(LS.sel);if(s.k==='order')return LS.ord.join('|')===s.items.join('|');return true}
+function answerText(s){if(s.k==='tf')return s.a?'True':'False';if(s.k==='mc')return s.o[0];if(s.k==='order')return s.items.join(' → ');return''}
+function feedback(ok,s){const fb=$('lfb'),btn=$('lcheck');
+ if(ok){LS.right++;const g=s.k==='match'&&LS.matchMiss?3:5;LS.xp+=g;addXP(g);fb.className='lfb good';fb.innerHTML=`<b>${['Nice!','Correct!','You got it!','Great work!'][LS.right%4]}</b><p>${s.e||''}</p>`}
+ else{LS.wrong++;regen();S.hearts=Math.max(0,S.hearts-1);saveS();$('lhearts').innerHTML=ICON.heart+'<b>'+S.hearts+'</b>';$('lhearts').classList.add('shake');setTimeout(()=>$('lhearts').classList.remove('shake'),500);
+  const at=answerText(s);fb.className='lfb bad';fb.innerHTML=`<b>Not quite.</b>${at?`<p>Answer: <b>${at}</b></p>`:''}<p>${s.e||''}</p>`;
+  if(!s.re){const c=Object.assign({},s,{re:1});delete c.sh;delete c.L;delete c.R;delete c.got;LS.q.push(c)}
+  if(s.k==='tap')$('lbody').querySelectorAll('.tapat').forEach(c=>{if(s.ans.includes(+c.dataset.ai))c.classList.add('ans')})}
+ if(s.k==='mc'||s.k==='tf')$('lbody').querySelectorAll('button[data-opt]').forEach((b,j)=>{b.disabled=true;const right=s.k==='tf'?(j===0)===s.a:s.sh[j].ok;b.classList.toggle('right',right);b.classList.toggle('wrongp',j===LS.sel&&!right)});
+ fb.hidden=false;btn.disabled=false;btn.textContent='Continue';btn.dataset.mode='next';LS.matchMiss=0}
+$('lcheck').addEventListener('click',()=>{if(!LS)return;const s=LS.q[LS.i],btn=$('lcheck');
+ if(btn.dataset.mode==='end'){endLesson();return}
+ if(btn.dataset.mode==='check'){feedback(judge(s),s);return}
+ if(btn.dataset.mode==='next'){if(S.hearts<=0&&LS.i+1<LS.q.length){outOfHearts(LS.id);return}LS.i++;if(LS.i>=LS.q.length){finishLesson();return}drawStep();$('lbody').scrollTop=0;scrollTo(0,0)}});
+$('lclose').addEventListener('click',()=>{if(!LS)return;if(LS.confirm||LS.i===0){endLesson();return}LS.confirm=true;$('lclose').setAttribute('aria-label','Tap again to quit');$('lquit').hidden=false;setTimeout(()=>{if(LS){LS.confirm=false;$('lquit').hidden=true}},3000)});
+function finishLesson(){restoreTool();const asked=LS.right+LS.wrong,acc=asked?Math.round(LS.right/asked*100):100,stars=LS.wrong===0?3:LS.wrong<=2?2:1,first=!S.done[LS.id];
+ const bonus=10+(LS.wrong===0?10:0);addXP(bonus);LS.xp+=bonus;S.done[LS.id]=Math.max(S.done[LS.id]||0,stars);saveS();
+ const o=ORDER(),nx=o[o.indexOf(LS.id)+1];
+ $('lprog').style.width='100%';$('lfb').hidden=true;
+ $('lbody').innerHTML=`<div class="lend"><div class="confetti">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><p class="lkind">Lesson complete</p><h2>${TITLES[LS.id]}</h2>
+ <div class="endstars">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></div>
+ <div class="endrow"><div><b>+${LS.xp}</b><small>XP</small></div><div><b>${acc}%</b><small>accuracy</small></div><div><b>${streakNow()}</b><small>day streak</small></div></div>
+ <p>${LS.wrong===0?'Perfect: no mistakes. That earned 10 bonus XP.':'Play it again any time to aim for three stars.'}${first&&nx?` <b>${TITLES[nx]}</b> is unlocked.`:''}</p></div>`;
+ const btn=$('lcheck');btn.disabled=false;btn.textContent='Back to the path';btn.dataset.mode='end'}
+function outOfHearts(id){$('sheet').innerHTML=`<div class="sh"><b>Out of hearts</b><p>Hearts refill one every 15 minutes. You can also earn one now by answering a practice question.</p><div class="artnav"><button class="main" data-oh="earn">Earn a heart</button><button data-oh="notes">Read the notes meanwhile</button><button data-oh="close" class="soft">Close</button></div></div>`;
+ $('sheet').hidden=false;if(LS)endLesson();sheetFor=id}
+let ohQ=null;
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-oh],button[data-oq]');if(!b)return;e.stopPropagation();
+ if(b.dataset.oh==='close'){$('sheet').hidden=true;return}if(b.dataset.oh==='notes'){$('sheet').hidden=true;location.hash='primer';go('primer');showTopic(sheetFor);return}
+ if(b.dataset.oh==='earn'){const ks=Object.keys(TQ),k=ks[Math.floor(Math.random()*ks.length)],n=Math.floor(Math.random()*TQ[k].length),q=TQ[k][n];ohQ={q,sh:shuf(q[1].map((t,j)=>({t,ok:j===0})))};
+  $('sheet').innerHTML=`<div class="sh"><b>Earn a heart</b><p class="lq">${q[0]}</p>${QIMG[k+'#'+n]?`<div class="qimg">${MOL.scene(QIMG[k+'#'+n])}</div>`:''}<div class="chips2 col">${ohQ.sh.map((o,j)=>`<button data-oq="${j}">${o.t}</button>`).join('')}</div><p class="qa" id="ohf"></p></div>`;return}
+ if(b.dataset.oq!=null&&ohQ){const ok=ohQ.sh[+b.dataset.oq].ok;$('sheet').querySelectorAll('button[data-oq]').forEach((x,j)=>{x.disabled=true;x.classList.toggle('right',ohQ.sh[j].ok);x.classList.toggle('wrongp',x===b&&!ok)});
+  if(ok){S.hearts=Math.min(HMAX,S.hearts+1);saveS();drawStats()}
+  $('ohf').innerHTML=`<strong class="${ok?'ok':'bad'}">${ok?'Right! +1 heart.':'Not quite.'}</strong> ${ohQ.q[2]}`;
+  $('sheet').querySelector('.sh').insertAdjacentHTML('beforeend',`<div class="artnav">${S.hearts>0?`<button class="main" data-sh="start">Back to the lesson</button>`:''}<button data-oh="earn">Try another</button><button data-oh="close" class="soft">Close</button></div>`);ohQ=null}},true);
+setInterval(()=>{const h=S.hearts;regen();if(S.hearts!==h)drawStats()},30000);
+
 function go(m){
- const v={lab:m==='lab',quiz:m==='quiz',primer:m==='primer'};
- for(const k in v){$(k).hidden=!v[k];$('tab-'+k).setAttribute('aria-pressed',String(v[k]))}
+ const v={lab:m==='lab',quiz:m==='quiz',primer:m==='primer',path:m==='path'};
+ for(const k in v)$(k).hidden=!v[k];
+ for(const k of ['lab','quiz','primer'])$('tab-'+k).setAttribute('aria-pressed',String(k==='primer'?(v.primer||v.path):v[k]));
+ if(v.path)drawPath();
  if(v.lab&&lview==='sand')render();
- $('vtitle').textContent=m==='primer'&&topic?TITLES[topic]:m==='quiz'?(qview==='menu'?'Quizzes':qview==='game'?'Reaction challenge':TITLES[tqs.id]+' quiz'):m==='lab'?(lview==='menu'?'Lab':lview==='sand'?'SN2 sandbox':LEX[lex].t):'Learn';scrollTo(0,0);
+ $('vtitle').textContent=m==='path'?'Your path':m==='primer'&&topic?TITLES[topic]:m==='quiz'?(qview==='menu'?'Quizzes':qview==='game'?'Reaction challenge':TITLES[tqs.id]+' quiz'):m==='lab'?(lview==='menu'?'Lab':lview==='sand'?'SN2 sandbox':LEX[lex].t):'Learn';scrollTo(0,0);
 }
-const fromHash=()=>({'#quiz':'quiz','#primer':'primer'})[location.hash]||'lab';
+const fromHash=()=>({'#quiz':'quiz','#primer':'primer','#lab':'lab'})[location.hash]||'path';
 $('tab-lab').addEventListener('click',()=>{const was=!$('lab').hidden;location.hash='lab';go('lab');if(was&&lview!=='menu'){drawLMenu();lShow('menu')}});
 $('tab-quiz').addEventListener('click',()=>{const was=!$('quiz').hidden;location.hash='quiz';go('quiz');if(was){drawMenu();qShow('menu')}});
-$('tab-primer').addEventListener('click',()=>{const was=!$('primer').hidden;location.hash='primer';go('primer');if(was)showToc()});
+$('tab-primer').addEventListener('click',()=>{location.hash='path';go('path')});
 addEventListener('hashchange',()=>go(fromHash()));
 
 const hot=window.claude?.hot;
@@ -1893,7 +2218,7 @@ function boot(d){
  d=d||{};if(SUB[d.sub])st.sub=d.sub;if(LGS[d.lg])st.lg=d.lg;if(NUS[d.nu])st.nu=d.nu;
  if(d.arw===false)st.arw=false;if(d.orb===false)st.orb=false;
  $('arw').checked=st.arw;$('orb').checked=st.orb;
- defs();drawPicks();drawNeeds();reset();go(fromHash());
+ defs();drawPicks();drawNeeds();reset();drawStats();go(fromHash());
 }
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
